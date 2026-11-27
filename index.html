@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Calculator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #101426;
+  color: white;
+  font-family: Arial;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+.app {
+  width: 100%;
+  max-width: 380px;
+  background: #1c2440;
+  padding: 20px;
+  border-radius: 24px;
+}
+
+h2 { text-align: center; }
+
+.search {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+}
+
+.search button {
+  background: #4285f4;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+#display {
+  width: 100%;
+  height: 75px;
+  background: #101426;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 30px;
+  text-align: right;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.keys button {
+  height: 60px;
+  border: none;
+  border-radius: 13px;
+  background: #303b5e;
+  color: white;
+  font-size: 21px;
+}
+
+.keys .special { background: #465d91; }
+.keys .operator { background: #7051cf; }
+.keys .equal {
+  background: #16a58a;
+  grid-column: span 2;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<h2>⚡ Smart Calculator</h2>
+
+<form class="search" onsubmit="googleSearch(event)">
+  <input id="searchBox" placeholder="Search Google...">
+  <button type="submit">Search</button>
+</form>
+
+<input id="display" value="0" readonly>
+
+<div class="keys">
+  <button class="special" onclick="clearDisplay()">AC</button>
+  <button class="special" onclick="backspace()">⌫</button>
+  <button class="special" onclick="add('%')">%</button>
+  <button class="operator" onclick="add('/')">÷</button>
+
+  <button onclick="add('7')">7</button>
+  <button onclick="add('8')">8</button>
+  <button onclick="add('9')">9</button>
+  <button class="operator" onclick="add('*')">×</button>
+
+  <button onclick="add('4')">4</button>
+  <button onclick="add('5')">5</button>
+  <button onclick="add('6')">6</button>
+  <button class="operator" onclick="add('-')">−</button>
+
+  <button onclick="add('1')">1</button>
+  <button onclick="add('2')">2</button>
+  <button onclick="add('3')">3</button>
+  <button class="operator" onclick="add('+')">+</button>
+
+  <button onclick="add('(')">(</button>
+  <button onclick="add('0')">0</button>
+  <button onclick="add('.')">.</button>
+  <button onclick="add(')')">)</button>
+
+  <button class="equal" onclick="calculate()">=</button>
+  <button class="special" onclick="clearDisplay()">Clear</button>
+</div>
+
+</div>
+
+<script>
+let expression = "";
+const display = document.getElementById("display");
+
+function show() {
+  display.value = expression || "0";
+}
+
+function add(value) {
+  if (expression === "Error") expression = "";
+  expression += value;
+  show();
+}
+
+function clearDisplay() {
+  expression = "";
+  show();
+}
+
+function backspace() {
+  expression = expression.slice(0, -1);
+  show();
+}
+
+function calculate() {
+  try {
+    if (!expression ||
+        !/^[0-9+\-*/%.() ]+$/.test(expression)) {
+      throw new Error();
+    }
+
+    const result = Function(
+      '"use strict"; return (' + expression + ')'
+    )();
+
+    if (!Number.isFinite(result)) throw new Error();
+
+    expression = String(Number(result.toPrecision(12)));
+    show();
+  } catch {
+    expression = "Error";
+    show();
+  }
+}
+
+function googleSearch(event) {
+  event.preventDefault();
+  const query = document.getElementById("searchBox").value.trim();
+
+  if (query) {
+    window.open(
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(query),
+      "_blank"
+    );
+  }
+}
+</script>
+</body>
+</html>
